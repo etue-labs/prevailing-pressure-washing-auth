@@ -38,7 +38,8 @@
     var status=document.getElementById('status');
     function fail(message){status.textContent=message;}
     if(!window.opener){fail('Open this sign-in page from the Prevailing Pressure Washing website.');return;}
-    if(!clientId||!state||!/^https:\/\/(?:[a-z0-9-]+\.)*script\.googleusercontent\.com$/.test(parentOrigin)){
+    var allowedParentOrigins=['https://prevailing-pressure-washing.onrender.com'];
+    if(!clientId||!state||allowedParentOrigins.indexOf(parentOrigin)===-1){
       fail('The sign-in request is incomplete or came from an unrecognized app window. Close this window and reopen sign-in from the Prevailing website.');return;
     }
     var attempts=0;
