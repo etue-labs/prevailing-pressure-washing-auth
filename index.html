@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Prevailing Pressure Washing — Secure Sign In</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,Arial,sans-serif;background:#0b0b10;color:#f7f5fb}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 0,#26143b 0,transparent 48%),#0b0b10}
+    main{width:min(100%,430px);padding:36px 28px;border:1px solid #382849;border-radius:20px;background:#14121a;text-align:center;box-shadow:0 24px 70px #0008}
+    .mark{width:54px;height:54px;margin:0 auto 18px;display:grid;place-items:center;border-radius:15px;background:#6d35a6;color:white;font-weight:900;font-size:28px}
+    h1{font-size:21px;margin:0 0 8px;letter-spacing:.04em}
+    p{color:#bdb5c8;line-height:1.55;font-size:14px}
+    #google-button{display:flex;justify-content:center;margin:24px auto 12px;min-height:44px}
+    #status{min-height:22px;font-size:13px}
+    .fine{font-size:11px;color:#8e8798;margin-top:22px}
+  </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <main>
+    <div class="mark">P</div>
+    <h1>PREVAILING PRESSURE WASHING</h1>
+    <p>Secure team sign-in. Use the Google account authorized by the business owner.</p>
+    <div id="google-button"></div>
+    <p id="status" role="status" aria-live="polite">Loading Google sign-in…</p>
+    <p class="fine">This page only handles Google authentication. Business records remain in the private Prevailing workspace.</p>
+  </main>
+  <script>
+  (function(){
+    'use strict';
+    var params=new URLSearchParams(window.location.search);
+    var clientId=params.get('client_id')||'';
+    var state=params.get('state')||'';
+    var parentOrigin=params.get('parent_origin')||'';
+    var status=document.getElementById('status');
+    function fail(message){status.textContent=message;}
+    if(!window.opener){fail('Open this sign-in page from the Prevailing Pressure Washing website.');return;}
+    if(!clientId||!state||!/^https:\/\/(?:[a-z0-9-]+\.)*script\.googleusercontent\.com$/.test(parentOrigin)){
+      fail('The sign-in request is incomplete or came from an unrecognized app window. Close this window and reopen sign-in from the Prevailing website.');return;
+    }
+    var attempts=0;
+    var timer=setInterval(function(){
+      attempts++;
+      if(window.google&&google.accounts&&google.accounts.id){
+        clearInterval(timer);
+        google.accounts.id.initialize({
+          client_id:clientId,
+          callback:function(response){
+            if(!response||!response.credential){fail('Google did not return a sign-in credential.');return;}
+            if(!window.opener){fail('The original sign-in window is no longer available.');return;}
+            window.opener.postMessage({
+              type:'PREVAILING_GOOGLE_AUTH',
+              state:state,
+              credential:response.credential
+            },parentOrigin);
+            status.textContent='Sign-in received. You can close this window.';
+            window.close();
+          },
+          auto_select:false,
+          cancel_on_tap_outside:true
+        });
+        google.accounts.id.renderButton(document.getElementById('google-button'),{
+          theme:'filled_black',size:'large',shape:'pill',text:'signin_with',width:280
+        });
+        fail('Choose the Google account authorized by your business.');
+      }else if(attempts>=40){
+        clearInterval(timer);
+        fail('Google sign-in could not load. Check your connection and try again.');
+      }
+    },250);
+  })();
+  </script>
+</body>
+</html>
